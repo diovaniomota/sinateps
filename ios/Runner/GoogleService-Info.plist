@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.dartsoft.sinatep1</string>
+	<string>com.dartsistemas.sinatep</string>
 	<key>PROJECT_ID</key>
 	<string>sinatep-d1f72</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:83524075646:ios:26645c2a1aaee15268582f</string>
+	<string>1:83524075646:ios:01c06cd7246af79f68582f</string>
 </dict>
 </plist>
