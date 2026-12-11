@@ -17,8 +17,23 @@ service firebase.storage {
         && request.resource.size < 8 * 1024 * 1024;
     }
 
-    match /contratos/{allPaths=**} {
-      allow read: if signedIn();
+    // Só o administrador ou quem criou o contrato, como em firestore.rules.
+    // O link com token gerado pelas funções não passa por esta regra.
+    match /contratos/{arquivo} {
+      function criadorDoContrato() {
+        return firestore.get(/databases/(default)/documents/contrato/$(arquivo.split('[.]')[0])).data.criador;
+      }
+
+      // Aqui a referência pode vir com o projeto na frente (token.aud é o ID dele).
+      function ehCriador() {
+        return criadorDoContrato() in [
+          /databases/(default)/documents/user/$(request.auth.uid),
+          /projects/$(request.auth.token.aud)/databases/(default)/documents/user/$(request.auth.uid)
+        ];
+      }
+
+      allow get: if isAdmin() || (signedIn() && ehCriador());
+      allow list: if isAdmin();
       allow write: if false;
     }
 
