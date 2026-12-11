@@ -1,7 +1,7 @@
+import '/components/adaptativo/cabecalho.dart';
 import '/backend/backend.dart';
 import '/backend/custom_cloud_functions/custom_cloud_function_response_manager.dart';
 import '/backend/firebase_storage/storage.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -12,7 +12,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'tirar_foto_cliente_page_model.dart';
 export 'tirar_foto_cliente_page_model.dart';
@@ -127,50 +126,13 @@ class _TirarFotoClientePageWidgetState
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-        appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-          surfaceTintColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          leading: FlutterFlowIconButton(
-            borderColor: Colors.transparent,
-            borderRadius: 30.0,
-            borderWidth: 1.0,
-            buttonSize: 60.0,
-            icon: FaIcon(
-              FontAwesomeIcons.angleLeft,
-              color: FlutterFlowTheme.of(context).primaryText,
-              size: 30.0,
-            ),
-            onPressed: () async {
-              context.pop();
-            },
-          ),
-          title: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 8.0),
-            child: InkWell(
-              splashColor: Colors.transparent,
-              focusColor: Colors.transparent,
-              hoverColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              onTap: () async {
-                await launchURL(_model.pdf!);
-              },
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8.0),
-                child: Image.asset(
-                  'assets/images/sinatep_logo_color.png',
-                  width: 200.0,
-                  height: 50.0,
-                  fit: BoxFit.contain,
-                  alignment: Alignment(0.0, 0.0),
-                ),
-              ),
-            ),
-          ),
-          actions: [],
-          centerTitle: true,
-          elevation: 0.0,
-          scrolledUnderElevation: 0.0,
+        appBar: cabecalho(
+          context,
+          titulo: 'Foto do cliente',
+          aoVoltar: () => context.pop(),
+          aoTocarTitulo: () async {
+            await launchURL(_model.pdf!);
+          },
         ),
         body: Padding(
           padding: EdgeInsets.all(24.0),

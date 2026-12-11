@@ -1,7 +1,7 @@
+import '/components/adaptativo/cabecalho.dart';
 import '/backend/backend.dart';
 import '/backend/custom_cloud_functions/custom_cloud_function_response_manager.dart';
 import '/backend/firebase_storage/storage.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -11,7 +11,6 @@ import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:signature/signature.dart';
 import 'assinatura_page_model.dart';
@@ -64,98 +63,54 @@ class _AssinaturaPageWidgetState extends State<AssinaturaPageWidget> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-        appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-          surfaceTintColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          leading: FlutterFlowIconButton(
-            borderColor: Colors.transparent,
-            borderRadius: 30.0,
-            borderWidth: 1.0,
-            buttonSize: 60.0,
-            icon: FaIcon(
-              FontAwesomeIcons.angleLeft,
-              color: FlutterFlowTheme.of(context).primaryText,
-              size: 30.0,
-            ),
-            onPressed: () async {
-              context.pop();
-            },
-          ),
-          title: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 8.0),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8.0),
-              child: Image.asset(
-                'assets/images/sinatep_logo_color.png',
-                width: 200.0,
-                height: 50.0,
-                fit: BoxFit.contain,
-                alignment: Alignment(0.0, 0.0),
-              ),
-            ),
-          ),
-          actions: [
-            Visibility(
-              visible: !widget.contrato!.hasAssinatura(),
-              child: Align(
-                alignment: AlignmentDirectional(0.0, 0.0),
-                child: Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: FlutterFlowIconButton(
-                    borderRadius: 20.0,
-                    borderWidth: 0.0,
-                    buttonSize: 40.0,
-                    icon: FaIcon(
-                      FontAwesomeIcons.broom,
-                      color: FlutterFlowTheme.of(context).primaryText,
-                      size: 24.0,
+        appBar: cabecalho(
+          context,
+          titulo: 'Assinatura',
+          aoVoltar: () => context.pop(),
+          acoes: [
+            if (!widget.contrato!.hasAssinatura())
+              BotaoCabecalho(
+                icone: Icons.cleaning_services_outlined,
+                rotulo: 'Limpar assinatura',
+                aoTocar: () async {
+                  safeSetState(() {
+                    _model.assinaturaController?.clear();
+                  });
+                  ScaffoldMessenger.of(context).clearSnackBars();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'LIMPO',
+                        style: FlutterFlowTheme.of(context)
+                            .bodyMedium
+                            .override(
+                              font: GoogleFonts.notoSans(
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontStyle,
+                              ),
+                              color:
+                                  FlutterFlowTheme.of(context).primaryText,
+                              letterSpacing: 0.0,
+                              fontWeight: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .fontWeight,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .fontStyle,
+                            ),
+                      ),
+                      duration: Duration(milliseconds: 1000),
+                      backgroundColor:
+                          FlutterFlowTheme.of(context).alternate,
                     ),
-                    onPressed: () async {
-                      safeSetState(() {
-                        _model.assinaturaController?.clear();
-                      });
-                      ScaffoldMessenger.of(context).clearSnackBars();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'LIMPO',
-                            style: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .override(
-                                  font: GoogleFonts.notoSans(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                                  color:
-                                      FlutterFlowTheme.of(context).primaryText,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .bodyMedium
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .bodyMedium
-                                      .fontStyle,
-                                ),
-                          ),
-                          duration: Duration(milliseconds: 1000),
-                          backgroundColor:
-                              FlutterFlowTheme.of(context).alternate,
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                  );
+                },
               ),
-            ),
           ],
-          centerTitle: true,
-          elevation: 0.0,
-          scrolledUnderElevation: 0.0,
         ),
         body: Align(
           alignment: AlignmentDirectional(0.0, 0.0),

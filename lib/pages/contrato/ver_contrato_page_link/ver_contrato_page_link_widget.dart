@@ -1,6 +1,6 @@
+import '/components/adaptativo/cabecalho.dart';
 import '/backend/backend.dart';
 import '/backend/custom_cloud_functions/custom_cloud_function_response_manager.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_pdf_viewer.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -10,7 +10,6 @@ import '/index.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'ver_contrato_page_link_model.dart';
@@ -125,78 +124,28 @@ class _VerContratoPageLinkWidgetState extends State<VerContratoPageLinkWidget> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-        appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-          surfaceTintColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          leading: FlutterFlowIconButton(
-            borderColor: Colors.transparent,
-            borderRadius: 30.0,
-            borderWidth: 1.0,
-            buttonSize: 60.0,
-            icon: FaIcon(
-              FontAwesomeIcons.angleLeft,
-              color: FlutterFlowTheme.of(context).primaryText,
-              size: 30.0,
-            ),
-            onPressed: () async {
-              context.pop();
-            },
-          ),
-          title: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 8.0),
-            child: InkWell(
-              splashColor: Colors.transparent,
-              focusColor: Colors.transparent,
-              hoverColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              onTap: () async {
-                await launchURL(_model.pdf!);
-              },
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8.0),
-                child: Image.asset(
-                  'assets/images/sinatep_logo_color.png',
-                  width: 200.0,
-                  height: 50.0,
-                  fit: BoxFit.contain,
-                  alignment: Alignment(0.0, 0.0),
+        appBar: cabecalho(
+          context,
+          titulo: 'Contrato',
+          aoVoltar: () => context.pop(),
+          aoTocarTitulo: () async {
+            await launchURL(_model.pdf!);
+          },
+          acoes: [
+            if (_model.pdf != null && _model.pdf != '')
+              Builder(
+                builder: (context) => BotaoCabecalho(
+                  icone: usaLayoutIos(context) ? Icons.ios_share : Icons.share,
+                  rotulo: 'Compartilhar',
+                  aoTocar: () async {
+                    await Share.share(
+                      _model.pdf!,
+                      sharePositionOrigin: getWidgetBoundingBox(context),
+                    );
+                  },
                 ),
               ),
-            ),
-          ),
-          actions: [
-            Visibility(
-              visible: _model.pdf != null && _model.pdf != '',
-              child: Align(
-                alignment: AlignmentDirectional(0.0, 0.0),
-                child: Builder(
-                  builder: (context) => Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: FlutterFlowIconButton(
-                      borderRadius: 20.0,
-                      borderWidth: 1.0,
-                      buttonSize: 40.0,
-                      icon: FaIcon(
-                        FontAwesomeIcons.share,
-                        color: FlutterFlowTheme.of(context).primaryText,
-                        size: 24.0,
-                      ),
-                      onPressed: () async {
-                        await Share.share(
-                          _model.pdf!,
-                          sharePositionOrigin: getWidgetBoundingBox(context),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ],
-          centerTitle: true,
-          elevation: 0.0,
-          scrolledUnderElevation: 0.0,
         ),
         body: SingleChildScrollView(
           child: Column(

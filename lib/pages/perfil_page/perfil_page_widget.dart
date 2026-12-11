@@ -1,6 +1,9 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
+import '/components/adaptativo/barra_abas_ios.dart';
+import '/components/adaptativo/cabecalho.dart';
+import '/components/adaptativo/navegacao.dart';
+import '/components/drawer/drawer_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
@@ -130,9 +133,28 @@ class _PerfilPageWidgetState extends State<PerfilPageWidget> {
     );
   }
 
+  Future<void> _sair() async {
+    GoRouter.of(context).prepareAuthEvent();
+    await authManager.signOut();
+    GoRouter.of(context).clearRedirectLocation();
+    context.goNamedAuth(LoginPageWidget.routeName, context.mounted);
+  }
+
+  /// iPhone: cartão arredondado. Android: cartão contornado.
+  BoxDecoration _secao(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    final ios = usaLayoutIos(context);
+    return BoxDecoration(
+      color: theme.secondaryBackground,
+      borderRadius: BorderRadius.circular(ios ? 22.0 : 12.0),
+      border: ios ? null : Border.all(color: theme.alternate),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
+    final ios = usaLayoutIos(context);
     final nome = _model.nomeTextController.text.trim().isNotEmpty
         ? _model.nomeTextController.text.trim()
         : currentUserDisplayName;
@@ -148,49 +170,36 @@ class _PerfilPageWidgetState extends State<PerfilPageWidget> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: theme.primaryBackground,
-        appBar: AppBar(
-          backgroundColor: theme.secondaryBackground,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0.0,
-          automaticallyImplyLeading: false,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: theme.primaryText),
-            onPressed: () => context.safePop(),
-          ),
-          title: Image.asset(
-            'assets/images/sinatep_logo_color.png',
-            height: 28.0,
-            fit: BoxFit.contain,
-          ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: FlutterFlowIconButton(
-                borderColor: theme.alternate,
-                borderRadius: 18.0,
-                borderWidth: 1.0,
-                fillColor: theme.secondaryBackground,
-                buttonSize: 48.0,
-                showLoadingIndicator: true,
-                icon: Icon(
-                  Icons.check_rounded,
-                  color: theme.primary,
-                  size: 24.0,
-                ),
-                onPressed: () async => _saveProfile(),
-              ),
+        extendBody: ios,
+        appBar: cabecalho(
+          context,
+          titulo: 'Perfil',
+          acoes: [
+            BotaoCabecalho(
+              icone: Icons.check_rounded,
+              rotulo: 'Salvar',
+              mostrarProgresso: true,
+              aoTocar: _saveProfile,
             ),
           ],
-          centerTitle: true,
-          elevation: 0.0,
         ),
+        drawer: ios
+            ? null
+            : const Drawer(child: DrawerWidget(atual: 'perfil')),
+        bottomNavigationBar:
+            ios ? barraAbasDoUsuario(context, AbaPrincipal.perfil) : null,
         body: Container(
           width: double.infinity,
           height: double.infinity,
           color: theme.primaryBackground,
           child: AuthUserStreamWidget(
             builder: (context) => SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20.0, 14.0, 20.0, 28.0),
+              padding: EdgeInsets.fromLTRB(
+                16.0,
+                14.0,
+                16.0,
+                28.0 + (ios ? 96.0 : 0.0),
+              ),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 760.0),
@@ -201,7 +210,7 @@ class _PerfilPageWidgetState extends State<PerfilPageWidget> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Container(
-                          color: theme.secondaryBackground,
+                          decoration: _secao(context),
                           padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 14.0),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,10 +238,7 @@ class _PerfilPageWidgetState extends State<PerfilPageWidget> {
                         ),
                         const SizedBox(height: 12.0),
                         Container(
-                          decoration: BoxDecoration(
-                            color: theme.secondaryBackground,
-                            border: Border.all(color: theme.alternate),
-                          ),
+                          decoration: _secao(context),
                           padding: const EdgeInsets.all(16.0),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,10 +319,7 @@ class _PerfilPageWidgetState extends State<PerfilPageWidget> {
                                 .pushNamed(RedefinirSenhaPageWidget.routeName);
                           },
                           child: Container(
-                            decoration: BoxDecoration(
-                              color: theme.secondaryBackground,
-                              border: Border.all(color: theme.alternate),
-                            ),
+                            decoration: _secao(context),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16.0,
                               vertical: 14.0,
@@ -383,6 +386,30 @@ class _PerfilPageWidgetState extends State<PerfilPageWidget> {
                               color: theme.secondaryText,
                               letterSpacing: 0.0,
                             ),
+                          ),
+                        ],
+                        if (ios) ...[
+                          const SizedBox(height: 12.0),
+                          Material(
+                            color: theme.secondaryBackground,
+                            borderRadius: BorderRadius.circular(22.0),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
+                              title: Text(
+                                'Sair',
+                                textAlign: TextAlign.center,
+                                style: theme.titleSmall
+                                    .override(color: theme.error),
+                              ),
+                              onTap: _sair,
+                            ),
+                          ),
+                          const SizedBox(height: 8.0),
+                          Text(
+                            'Versão 1.2.12',
+                            textAlign: TextAlign.center,
+                            style: theme.labelSmall
+                                .override(color: theme.secondaryText),
                           ),
                         ],
                       ],

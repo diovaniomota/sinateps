@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/components/adaptativo/cabecalho.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -102,6 +103,11 @@ class _EsqueceuSenhaPageWidgetState extends State<EsqueceuSenhaPageWidget> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: theme.primaryBackground,
+        appBar: cabecalho(
+          context,
+          titulo: '',
+          aoVoltar: () => context.pop(),
+        ),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -114,16 +120,6 @@ class _EsqueceuSenhaPageWidgetState extends State<EsqueceuSenhaPageWidget> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: () => context.pop(),
-                        icon: Icon(
-                          Icons.arrow_back,
-                          color: theme.primaryText,
-                        ),
-                      ),
-                    ),
                     Image.asset(
                       'assets/images/sinatep_logo_color.png',
                       height: 52.0,

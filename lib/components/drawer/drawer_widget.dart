@@ -6,8 +6,12 @@ import 'package:flutter/material.dart';
 import 'drawer_model.dart';
 export 'drawer_model.dart';
 
+/// Menu lateral do Android (e da web). O iPhone usa a barra de abas.
 class DrawerWidget extends StatefulWidget {
-  const DrawerWidget({super.key});
+  const DrawerWidget({super.key, this.atual = ''});
+
+  /// 'contratos', 'assinados', 'usuarios' ou 'perfil'.
+  final String atual;
 
   @override
   State<DrawerWidget> createState() => _DrawerWidgetState();
@@ -45,16 +49,29 @@ class _DrawerWidgetState extends State<DrawerWidget> {
     required IconData icon,
     required String title,
     required Future<void> Function() onTap,
+    String destino = '',
     Color? color,
   }) {
     final theme = FlutterFlowTheme.of(context);
-    final tinta = color ?? theme.primaryText;
-    final icone = color ?? theme.primary;
-    return ListTile(
-      leading: Icon(icon, color: icone, size: 22.0),
-      title: Text(title, style: theme.titleSmall.override(color: tinta)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20.0),
-      onTap: onTap,
+    final selecionado = destino.isNotEmpty && destino == widget.atual;
+    final tinta = color ?? (selecionado ? theme.secondary : theme.primaryText);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 2.0),
+      child: ListTile(
+        leading: Icon(icon, color: color ?? tinta, size: 24.0),
+        title: Text(
+          title,
+          style: theme.titleSmall.override(
+            color: tinta,
+            fontWeight: selecionado ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+        selected: selecionado,
+        selectedTileColor: theme.primary.withValues(alpha: 0.14),
+        shape: const StadiumBorder(),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+        onTap: onTap,
+      ),
     );
   }
 
@@ -66,89 +83,114 @@ class _DrawerWidgetState extends State<DrawerWidget> {
 
     return Material(
       color: theme.secondaryBackground,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Image.asset(
-                    'assets/images/sinatep_logo_color.png',
-                    height: 36.0,
-                    alignment: Alignment.centerLeft,
-                    fit: BoxFit.contain,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: theme.primary,
+            padding: EdgeInsets.fromLTRB(
+              20.0,
+              MediaQuery.paddingOf(context).top + 20.0,
+              20.0,
+              18.0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 26.0,
+                  backgroundColor: Colors.white,
+                  child: Text(
+                    displayName.characters.first.toUpperCase(),
+                    style: theme.titleLarge.override(color: theme.secondary),
                   ),
-                  const SizedBox(height: 18.0),
+                ),
+                const SizedBox(height: 12.0),
+                Text(
+                  displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.titleMedium.override(color: Colors.white),
+                ),
+                if (email.isNotEmpty)
                   Text(
-                    displayName,
+                    email,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.titleMedium,
+                    style: theme.bodySmall.override(color: Colors.white70),
                   ),
-                  if (email.isNotEmpty)
-                    Text(
-                      email,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.bodySmall.override(
-                        color: theme.secondaryText,
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
-            const SizedBox(height: 8.0),
-            _item(
-              icon: Icons.person_outline,
-              title: 'Perfil',
-              onTap: () => _abrir(PerfilPageWidget.routeName),
-            ),
-            _item(
-              icon: Icons.folder_open_outlined,
-              title: 'Documentos',
-              onTap: () => _abrir(ContratosPageWidget.routeName),
-            ),
-            _item(
-              icon: Icons.draw_outlined,
-              title: 'Assinados',
-              onTap: () => _abrir(
-                ContratosPageWidget.routeName,
-                queryParameters: const {'filtro': 'assinados'},
-              ),
-            ),
-            if (valueOrDefault<bool>(currentUserDocument?.isAdmin, false))
-              AuthUserStreamWidget(
-                builder: (context) => _item(
-                  icon: Icons.people_outline,
-                  title: 'Usuários',
-                  onTap: () => _abrir(UsuariosPageWidget.routeName),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              children: [
+                _item(
+                  icon: Icons.description_outlined,
+                  title: 'Contratos',
+                  destino: 'contratos',
+                  onTap: () => _abrir(ContratosPageWidget.routeName),
                 ),
-              ),
-            const Spacer(),
-            const Divider(height: 1.0),
-            _item(
-              icon: Icons.logout,
-              title: 'Sair',
-              color: theme.error,
-              onTap: () async {
-                GoRouter.of(context).prepareAuthEvent();
-                await authManager.signOut();
-                GoRouter.of(context).clearRedirectLocation();
-                context.goNamedAuth(LoginPageWidget.routeName, context.mounted);
-              },
+                _item(
+                  icon: Icons.draw_outlined,
+                  title: 'Assinados',
+                  destino: 'assinados',
+                  onTap: () => _abrir(
+                    ContratosPageWidget.routeName,
+                    queryParameters: const {'filtro': 'assinados'},
+                  ),
+                ),
+                if (valueOrDefault<bool>(currentUserDocument?.isAdmin, false))
+                  AuthUserStreamWidget(
+                    builder: (context) => _item(
+                      icon: Icons.people_outline,
+                      title: 'Usuários',
+                      destino: 'usuarios',
+                      onTap: () => _abrir(UsuariosPageWidget.routeName),
+                    ),
+                  ),
+                _item(
+                  icon: Icons.account_circle_outlined,
+                  title: 'Perfil',
+                  destino: 'perfil',
+                  onTap: () => _abrir(PerfilPageWidget.routeName),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 12.0),
-              child: Text(
-                'Versão 1.2.12',
-                style: theme.labelSmall.override(color: theme.secondaryText),
-              ),
+          ),
+          const Divider(height: 1.0),
+          SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _item(
+                  icon: Icons.logout,
+                  title: 'Sair',
+                  color: theme.error,
+                  onTap: () async {
+                    GoRouter.of(context).prepareAuthEvent();
+                    await authManager.signOut();
+                    GoRouter.of(context).clearRedirectLocation();
+                    context.goNamedAuth(
+                      LoginPageWidget.routeName,
+                      context.mounted,
+                    );
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28.0, 0.0, 16.0, 12.0),
+                  child: Text(
+                    'Versão 1.2.12',
+                    style:
+                        theme.labelSmall.override(color: theme.secondaryText),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

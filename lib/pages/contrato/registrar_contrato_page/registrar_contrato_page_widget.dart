@@ -1,3 +1,4 @@
+import '/components/adaptativo/cabecalho.dart';
 import 'dart:async';
 
 import '/auth/firebase_auth/auth_util.dart';
@@ -611,26 +612,10 @@ class _RegistrarContratoPageWidgetState
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: theme.primaryBackground,
-        appBar: AppBar(
-          backgroundColor: theme.primaryBackground,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0.0,
-          automaticallyImplyLeading: false,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: theme.primaryText),
-            onPressed: () => context.pop(),
-          ),
-          title: Text(
-            widget.contrato == null ? 'Novo contrato' : 'Editar contrato',
-            style: theme.titleMedium.override(
-              font: GoogleFonts.barlow(fontWeight: FontWeight.w700),
-              color: theme.primaryText,
-              letterSpacing: -0.2,
-            ),
-          ),
-          actions: const [],
-          centerTitle: false,
-          elevation: 0.0,
+        appBar: cabecalho(
+          context,
+          titulo: widget.contrato == null ? 'Novo contrato' : 'Editar contrato',
+          aoVoltar: () => context.pop(),
         ),
         body: Container(
           width: double.infinity,

@@ -1,14 +1,13 @@
+import '/components/adaptativo/cabecalho.dart';
 import '/backend/backend.dart';
 import '/backend/custom_cloud_functions/custom_cloud_function_response_manager.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'gerenciar_usuario_page_model.dart';
 export 'gerenciar_usuario_page_model.dart';
@@ -91,190 +90,146 @@ class _GerenciarUsuarioPageWidgetState extends State<GerenciarUsuarioPageWidget>
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-        appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-          surfaceTintColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          leading: FlutterFlowIconButton(
-            borderColor: Colors.transparent,
-            borderRadius: 30.0,
-            borderWidth: 1.0,
-            buttonSize: 60.0,
-            icon: FaIcon(
-              FontAwesomeIcons.angleLeft,
-              color: FlutterFlowTheme.of(context).primaryText,
-              size: 30.0,
-            ),
-            onPressed: () async {
-              context.safePop();
-            },
-          ),
-          title: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 8.0),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8.0),
-              child: Image.asset(
-                'assets/images/sinatep_logo_color.png',
-                width: 200.0,
-                height: 50.0,
-                fit: BoxFit.contain,
-                alignment: Alignment(0.0, 0.0),
-              ),
-            ),
-          ),
-          actions: [
-            Align(
-              alignment: AlignmentDirectional(0.0, 0.0),
-              child: Padding(
-                padding: EdgeInsets.all(8.0),
-                child: FlutterFlowIconButton(
-                  borderColor: FlutterFlowTheme.of(context).primary,
-                  borderRadius: 20.0,
-                  borderWidth: 1.0,
-                  buttonSize: 40.0,
-                  fillColor: FlutterFlowTheme.of(context).accent1,
-                  icon: FaIcon(
-                    FontAwesomeIcons.check,
-                    color: FlutterFlowTheme.of(context).primary,
-                    size: 24.0,
-                  ),
-                  showLoadingIndicator: true,
-                  onPressed: () async {
-                    var _shouldSetState = false;
-                    if (_model.formKey.currentState == null ||
-                        !_model.formKey.currentState!.validate()) {
-                      return;
-                    }
-                    if (widget.usuario != null) {
-                      try {
-                        await FirebaseFunctions.instanceFor(
-                                region: 'southamerica-east1')
-                            .httpsCallable('gerenciarUsuario')
-                            .call({
-                          "uid": widget.usuario?.uid,
-                          "displayName": _model.nomeTextController.text,
-                          "email": _model.emailTextController.text,
-                          "password": _model.novaSenhaTextController.text,
-                            });
-                        _model.cloudFunctionAlterar =
-                            GerenciarUsuarioCloudFunctionCallResponse(
-                          succeeded: true,
-                        );
-                      } on FirebaseFunctionsException catch (error) {
-                        _model.cloudFunctionAlterar =
-                            GerenciarUsuarioCloudFunctionCallResponse(
-                          errorCode: error.code,
-                          succeeded: false,
-                        );
-                      }
+        appBar: cabecalho(
+          context,
+          titulo: widget.usuario != null ? 'Editar usuário' : 'Novo usuário',
+          aoVoltar: () => context.safePop(),
+          acoes: [
+            BotaoCabecalho(
+              icone: Icons.check_rounded,
+              rotulo: 'Salvar',
+              mostrarProgresso: true,
+              aoTocar: () async {
+                var _shouldSetState = false;
+                if (_model.formKey.currentState == null ||
+                    !_model.formKey.currentState!.validate()) {
+                  return;
+                }
+                if (widget.usuario != null) {
+                  try {
+                    await FirebaseFunctions.instanceFor(
+                            region: 'southamerica-east1')
+                        .httpsCallable('gerenciarUsuario')
+                        .call({
+                      "uid": widget.usuario?.uid,
+                      "displayName": _model.nomeTextController.text,
+                      "email": _model.emailTextController.text,
+                      "password": _model.novaSenhaTextController.text,
+                        });
+                    _model.cloudFunctionAlterar =
+                        GerenciarUsuarioCloudFunctionCallResponse(
+                      succeeded: true,
+                    );
+                  } on FirebaseFunctionsException catch (error) {
+                    _model.cloudFunctionAlterar =
+                        GerenciarUsuarioCloudFunctionCallResponse(
+                      errorCode: error.code,
+                      succeeded: false,
+                    );
+                  }
 
-                      _shouldSetState = true;
-                      if (!_model.cloudFunctionAlterar!.succeeded!) {
-                        ScaffoldMessenger.of(context).clearSnackBars();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Ocorreu um erro ao alterar usuário.',
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.notoSans(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context).error,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                            ),
-                            duration: Duration(milliseconds: 2000),
-                            backgroundColor:
-                                FlutterFlowTheme.of(context).alternate,
-                          ),
-                        );
-                        if (_shouldSetState) safeSetState(() {});
-                        return;
-                      }
-                    } else {
-                      try {
-                        await FirebaseFunctions.instanceFor(
-                                region: 'southamerica-east1')
-                            .httpsCallable('gerenciarUsuario')
-                            .call({
-                          "uid": null,
-                          "displayName": _model.nomeTextController.text,
-                          "email": _model.emailTextController.text,
-                          "password": _model.senhaTextController.text,
-                            });
-                        _model.cloudFunctionCriar =
-                            GerenciarUsuarioCloudFunctionCallResponse(
-                          succeeded: true,
-                        );
-                      } on FirebaseFunctionsException catch (error) {
-                        _model.cloudFunctionCriar =
-                            GerenciarUsuarioCloudFunctionCallResponse(
-                          errorCode: error.code,
-                          succeeded: false,
-                        );
-                      }
-
-                      _shouldSetState = true;
-                      if (!_model.cloudFunctionCriar!.succeeded!) {
-                        ScaffoldMessenger.of(context).clearSnackBars();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Ocorreu um erro ao criar usuário.',
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.notoSans(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context).error,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                            ),
-                            duration: Duration(milliseconds: 2000),
-                            backgroundColor:
-                                FlutterFlowTheme.of(context).alternate,
-                          ),
-                        );
-                        if (_shouldSetState) safeSetState(() {});
-                        return;
-                      }
-                    }
-
-                    context.safePop();
+                  _shouldSetState = true;
+                  if (!_model.cloudFunctionAlterar!.succeeded!) {
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Ocorreu um erro ao alterar usuário.',
+                          style: FlutterFlowTheme.of(context)
+                              .bodyMedium
+                              .override(
+                                font: GoogleFonts.notoSans(
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontStyle,
+                                ),
+                                color: FlutterFlowTheme.of(context).error,
+                                letterSpacing: 0.0,
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontStyle,
+                              ),
+                        ),
+                        duration: Duration(milliseconds: 2000),
+                        backgroundColor:
+                            FlutterFlowTheme.of(context).alternate,
+                      ),
+                    );
                     if (_shouldSetState) safeSetState(() {});
-                  },
-                ),
-              ),
+                    return;
+                  }
+                } else {
+                  try {
+                    await FirebaseFunctions.instanceFor(
+                            region: 'southamerica-east1')
+                        .httpsCallable('gerenciarUsuario')
+                        .call({
+                      "uid": null,
+                      "displayName": _model.nomeTextController.text,
+                      "email": _model.emailTextController.text,
+                      "password": _model.senhaTextController.text,
+                        });
+                    _model.cloudFunctionCriar =
+                        GerenciarUsuarioCloudFunctionCallResponse(
+                      succeeded: true,
+                    );
+                  } on FirebaseFunctionsException catch (error) {
+                    _model.cloudFunctionCriar =
+                        GerenciarUsuarioCloudFunctionCallResponse(
+                      errorCode: error.code,
+                      succeeded: false,
+                    );
+                  }
+
+                  _shouldSetState = true;
+                  if (!_model.cloudFunctionCriar!.succeeded!) {
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Ocorreu um erro ao criar usuário.',
+                          style: FlutterFlowTheme.of(context)
+                              .bodyMedium
+                              .override(
+                                font: GoogleFonts.notoSans(
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontStyle,
+                                ),
+                                color: FlutterFlowTheme.of(context).error,
+                                letterSpacing: 0.0,
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontStyle,
+                              ),
+                        ),
+                        duration: Duration(milliseconds: 2000),
+                        backgroundColor:
+                            FlutterFlowTheme.of(context).alternate,
+                      ),
+                    );
+                    if (_shouldSetState) safeSetState(() {});
+                    return;
+                  }
+                }
+
+                context.safePop();
+                if (_shouldSetState) safeSetState(() {});
+              },
             ),
           ],
-          centerTitle: true,
-          elevation: 0.0,
-          scrolledUnderElevation: 0.0,
         ),
         body: SingleChildScrollView(
           child: Column(

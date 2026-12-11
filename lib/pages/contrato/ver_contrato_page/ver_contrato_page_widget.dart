@@ -1,6 +1,6 @@
+import '/components/adaptativo/cabecalho.dart';
 import '/backend/backend.dart';
 import '/backend/custom_cloud_functions/custom_cloud_function_response_manager.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_pdf_viewer.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -298,51 +298,25 @@ class _VerContratoPageWidgetState extends State<VerContratoPageWidget> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: theme.primaryBackground,
-        appBar: AppBar(
-          backgroundColor: theme.secondaryBackground,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0.0,
-          automaticallyImplyLeading: false,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: theme.primaryText),
-            onPressed: () => context.pop(),
-          ),
-          title: Image.asset(
-            'assets/images/sinatep_logo_color.png',
-            height: 28.0,
-            fit: BoxFit.contain,
-          ),
-          actions: [
+        appBar: cabecalho(
+          context,
+          titulo: 'Contrato',
+          aoVoltar: () => context.pop(),
+          acoes: [
             if (hasPdf)
-              Align(
-                alignment: AlignmentDirectional.center,
-                child: Builder(
-                  builder: (context) => Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: FlutterFlowIconButton(
-                      borderColor: theme.alternate,
-                      borderRadius: 14.0,
-                      borderWidth: 1.0,
-                      fillColor: theme.secondaryBackground,
-                      buttonSize: 48.0,
-                      icon: Icon(
-                        Icons.share_rounded,
-                        color: theme.primaryText,
-                        size: 20.0,
-                      ),
-                      onPressed: () async {
-                        await Share.share(
-                          _model.pdf!,
-                          sharePositionOrigin: getWidgetBoundingBox(context),
-                        );
-                      },
-                    ),
-                  ),
+              Builder(
+                builder: (context) => BotaoCabecalho(
+                  icone: usaLayoutIos(context) ? Icons.ios_share : Icons.share,
+                  rotulo: 'Compartilhar',
+                  aoTocar: () async {
+                    await Share.share(
+                      _model.pdf!,
+                      sharePositionOrigin: getWidgetBoundingBox(context),
+                    );
+                  },
                 ),
               ),
           ],
-          centerTitle: true,
-          elevation: 0.0,
         ),
         body: Container(
           width: double.infinity,
